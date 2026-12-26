@@ -1,0 +1,16 @@
+[project]
+name = "ma2001b-reto-plantilla"
+version = "0.1.0"
+description = "GitHub Classroom template and continuous reference master case for MA2001B Deterministic Optimization."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Juliho David Castillo Colmenares", email = "julihocc@tec.mx" },
+]
+dependencies = [
+    "mxopt @ git+https://github.com/julihocc/mxopt.git@v0.1.0",
+]
+
+[tool.uv]
+package = false

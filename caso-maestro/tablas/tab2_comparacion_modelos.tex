@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Formulación / M\'etodo} & \textbf{Objetivo ($Z$)} & \textbf{Coinv. (MDP)} & \textbf{Centros} & \textbf{Brecha (\%)} \\
+\midrule
+Modelo lineal base (Fase 2, \texttt{HiGHS}) & 97.4818 & 120.00 & --- & --- \\
+Relajaci\'on lineal del MIP (Fase 3) & 85.3020 & 106.78 & 4 & --- \\
+MIP exacto en red (\texttt{HiGHS} / \texttt{SCIP}) & 79.4790 & 104.66 & 6 & 6.83\textsuperscript{a} \\
+Heur\'istica constructiva + redondeo & 78.3492 & --- & 6 & 1.42\textsuperscript{b} \\
+\bottomrule
+\end{tabular}

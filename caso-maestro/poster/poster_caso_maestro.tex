@@ -1,0 +1,67 @@
+\documentclass[12pt,landscape,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.1cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\definecolor{tecblue}{HTML}{005A9C}
+\definecolor{tecdark}{HTML}{0F172A}
+\definecolor{tealaccent}{HTML}{0F766E}
+\definecolor{softbg}{HTML}{F1F5F9}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+\begin{tcolorbox}[colback=tecblue,colframe=tecblue,arc=3pt,boxrule=0pt,top=6pt,bottom=6pt,left=10pt,right=10pt]
+\color{white}
+\begin{minipage}{0.76\linewidth}
+{\Large\bfseries Coinversión productiva e inclusión financiera ligada a remesas en la Ciudad de México}\\[3pt]
+{\small\textbf{MA2001B — Optimización determinista} · Caso maestro continuo · Socio formador: Secretaría de Desarrollo Económico (SEDECO)}
+\end{minipage}\hfill
+\begin{minipage}{0.22\linewidth}
+\raggedleft
+{\small Tecnológico de Monterrey\\Campus Ciudad de México\\Semestre febrero--junio 2027}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{4pt}
+\begin{minipage}[t]{0.32\linewidth}
+\begin{tcolorbox}[colback=softbg,colframe=tecblue,title={\textbf{1. Problema y datos abiertos (Data México)}},fonttitle=\small\bfseries,top=4pt,bottom=4pt]
+\footnotesize
+Entre \texttt{2025-Q3} y \texttt{2026-Q2}, la Ciudad de México captó \textbf{4,403.08 millones de dólares} en remesas (cubo \texttt{banxico\_mun\_income\_remittances}, 918 registros de 2013 a 2026).\\
+\textbf{Paradoja territorial:} Cuauhtémoc (518.70 MUSD), Benito Juárez (510.50 MUSD) y Miguel Hidalgo (474.46 MUSD) concentran cobros por densidad bancaria, mientras la periferia presenta mayor rezago de inclusión.
+\vspace{3pt}
+\includegraphics[width=\linewidth]{../figuras/fig1_remesas_alcaldias.pdf}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\linewidth}
+\begin{tcolorbox}[colback=softbg,colframe=tealaccent,title={\textbf{2. Modelo LP y extensión MIP en red}},fonttitle=\small\bfseries,top=4pt,bottom=4pt]
+\footnotesize
+\textbf{Fase 2 (LP base, $B = 120$ MDP):} verificado exactamente en \texttt{SciPy}, \texttt{Pyomo} (\texttt{HiGHS}) y \texttt{Google OR-Tools}: \textbf{$Z_{\text{LP}} = 97.4818$} (77.58~\% en periferia). Precio sombra global: $+0.9202$; cuotas centrales reducen bienestar.\\[3pt]
+\textbf{Fase 3 (MIP + \texttt{NetworkX}, $D_{\max}=10$ km):} abre \textbf{6 centros} ($41.90$ MDP infra., $104.66$ MDP coinv.) con \textbf{$Z_{\text{MIP}} = 79.4790$}. Brecha de integralidad: \textbf{6.83~\%}. Heurística voraz+redondeo: $78.3492$ (\textbf{1.42~\%}).
+\vspace{3pt}
+\includegraphics[width=\linewidth]{../figuras/fig3_red_centros_cdmx.pdf}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\begin{tcolorbox}[colback=softbg,colframe=tecdark,title={\textbf{3. Escenarios y recomendaciones a SEDECO}},fonttitle=\small\bfseries,top=4pt,bottom=4pt]
+\footnotesize
+\includegraphics[width=\linewidth]{../figuras/fig4_escenarios_sensibilidad.pdf}
+\vspace{2pt}
+\begin{itemize}\setlength{\itemsep}{1.5pt}
+  \item \textbf{Centros clave:} Gustavo A. Madero, Iztapalapa, La Magdalena Contreras, Milpa Alta, Álvaro Obregón y Xochimilco.
+  \item \textbf{Resiliencia:} ante $-15$~\% de remesas periféricas el impacto solo cae 0.67~\% ($78.9457$).
+  \item \textbf{Equidad espacial:} bajar el radio a $8.5$ km cuesta solo $0.80$ MDP extra en infraestructura.
+\end{itemize}
+\end{tcolorbox}
+\end{minipage}
+\end{document}

@@ -1,0 +1,63 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{tecblue}{HTML}{005A9C}
+\definecolor{softblue}{HTML}{EFF6FB}
+\definecolor{slatetext}{HTML}{2B3A42}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=1.5pt}
+\pagestyle{empty}
+
+\begin{document}
+{\small\color{tecblue}\textbf{MA2001B · OPTIMIZACIÓN DETERMINISTA · FICHA EJECUTIVA INTERMEDIA (CHECKPOINT 5)}}
+
+\vspace{2pt}
+{\Large\bfseries Coinversión productiva e inclusión financiera ligada a remesas en la Ciudad de México}
+
+\vspace{4pt}
+\colorbox{softblue}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\textbf{Síntesis para la Secretaría de Desarrollo Económico (SEDECO).} El análisis de cincuenta y cuatro trimestres de remesas del Banco de México en Data México (\texttt{2013-Q1} a \texttt{2026-Q2}) muestra que la Ciudad de México captó \textbf{4,403.08 millones de dólares} en los últimos cuatro trimestres (\texttt{2025-Q3} a \texttt{2026-Q2}). Sin embargo, las tres alcaldías con mayor cobro registrado —Cuauhtémoc (518.70 millones), Benito Juárez (510.50 millones) y Miguel Hidalgo (474.46 millones)— son demarcaciones centrales con alta densidad bancaria, mientras alcaldías periféricas con mayor rezago de inclusión (Milpa Alta 0.86, Tláhuac 0.79, Iztapalapa 0.74) reciben menor atención proporcional.%
+}}
+
+\section*{1. Formulación base y consistencia matemática}
+Se formuló un modelo de programación lineal multi-índice ($x_{i,k} \ge 0$, millones de pesos asignados a la alcaldía $i \in \{1,\dots,16\}$ en el programa $k \in \{\text{Microcréditos, Capacitación, Digitalización}\}$) sujeto a cuatro familias de restricciones estructurales: techo presupuestal operativo ($120.00$ millones de pesos), capacidad de absorción ligada a flujos de remesas ($U_i^{\text{abs}} = \min\{\max\{0.08 R_i, 10\}, 28\}$), pisos mínimos de equidad territorial (incluido al menos 55~\% en alcaldías periféricas) y balance programático (20~\% a 50~\% por programa).
+
+El modelo se resolvió de forma independiente en \texttt{SciPy} (\texttt{HiGHS}), \texttt{Pyomo} y \texttt{Google OR-Tools} (\texttt{GLOP}), obteniendo convergencia exacta en un impacto ponderado óptimo de \textbf{$Z_{\text{LP}} = 97.4818$}, con \textbf{$120.00$ millones de pesos} colocados y \textbf{77.58~\%} canalizado a las ocho alcaldías periféricas.
+
+\section*{2. Hallazgos duales y precios sombra accionables}
+\vspace{2pt}
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+\textbf{Restricción activa} & \textbf{Precio sombra} & \textbf{Holgura} & \textbf{Lectura económica para SEDECO} \\
+\midrule
+Presupuesto global ($120$ MDP) & $+0.9202$ & $0.00$ & Cada millón adicional genera $0.9202$ unidades de impacto ponderado. \\
+Absorción Iztapalapa & $+0.0151$ & $0.00$ & Ampliar capacidad de atención local eleva de inmediato el retorno social. \\
+Absorción Tlalpan & $+0.0026$ & $0.00$ & Demarcación periférica saturada al tope de su capacidad instalada. \\
+Piso mínimo Azcapotzalco & $-0.4748$ & $0.00$ & Cada millón forzado como cuota central reduce el impacto agregado. \\
+Piso mínimo Coyoacán & $-0.3372$ & $0.00$ & El costo de oportunidad territorial confirma que conviene priorizar periferia. \\
+\bottomrule
+\end{tabularx}
+
+\section*{3. Supuestos clave, limitaciones y siguiente etapa (Fase 3)}
+\begin{itemize}
+  \item \textbf{Supuesto de cobro frente a residencia:} los registros de Banco de México reflejan el punto de pago de la remesa, no necesariamente el domicilio del hogar receptor; los códigos \texttt{9999} (no informado, 0.80~\% histórico) se excluyeron de la asignación territorial con auditoría explícita.
+  \item \textbf{Extensión discreta y en redes (Fase 3):} en las sesiones 11 a 14 se incorporarán variables binarias de apertura de centros de inclusión financiera ($z_j \in \{0,1\}$), flujo de asignación en \texttt{NetworkX} dentro de un radio máximo de traslado y evaluación de cuatro escenarios de política pública.
+\end{itemize}
+
+\vfill
+{\footnotesize\color{slatetext}\textbf{Equipo de referencia:} Caso maestro continuo \texttt{MA2001B} · Repositorio privado auditable en Google Colab y LaTeX · Datos abiertos: Data México (\texttt{banxico\_mun\_income\_remittances}).}
+\end{document}

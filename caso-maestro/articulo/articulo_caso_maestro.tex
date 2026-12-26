@@ -1,0 +1,216 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,mexico]{babel}
+\decimalpoint
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{tecblue}{HTML}{005A9C}
+\definecolor{slatetext}{HTML}{2B3A42}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=tecblue,
+  linkcolor=tecblue,
+  citecolor=tecblue,
+  pdftitle={Asignacion territorial de coinversion productiva e inclusion financiera ligada a remesas en la Ciudad de Mexico},
+  pdfauthor={Caso maestro continuo MA2001B}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slatetext}MA2001B · Optimización determinista}
+\fancyhead[R]{\footnotesize\color{slatetext}Caso maestro continuo · Ciudad de México}
+\fancyfoot[C]{\footnotesize\color{slatetext}\thepage}
+
+\title{\bfseries Asignación territorial de fondos de coinversión productiva e inclusión financiera ligados a flujos de remesas en las dieciséis alcaldías de la Ciudad de México}
+\author{Equipo de referencia del caso maestro continuo · Unidad de formación \texttt{MA2001B}\\
+Tecnológico de Monterrey, Campus Ciudad de México}
+\date{20 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Los flujos de remesas familiares hacia la Ciudad de México alcanzaron $4{,}403.08$ millones de dólares entre el tercer trimestre de 2025 y el segundo trimestre de 2026, según los registros municipales del Banco de México en Data México. No obstante, la concentración de su cobro en demarcaciones centrales con alta densidad bancaria contrasta con el rezago de inclusión financiera en las alcaldías periféricas. Este estudio formula y resuelve un marco determinista en dos etapas para apoyar las decisiones de la Secretaría de Desarrollo Económico de la Ciudad de México: primero, un modelo de programación lineal multi-índice ($120.00$ millones de pesos en tres programas) verificado de manera cruzada en \texttt{SciPy}, \texttt{Pyomo} (\texttt{HiGHS}) y \texttt{Google OR-Tools} ($Z_{\text{LP}} = 97.4818$, $77.58~\%$ en periferia); segundo, una extensión entera mixta con red capacitada en \texttt{NetworkX} para localizar centros presenciales de coinversión ($42.00$ millones de pesos de infraestructura y radio máximo de $10.0$ kilómetros). El modelo entero mixto selecciona seis centros estratégicos con un costo fijo de $41.90$ millones de pesos, $104.66$ millones en coinversión neta y un impacto óptimo de $Z_{\text{MIP}} = 79.4790$ (brecha de integralidad de $6.83~\%$ frente a su relajación de $85.3020$), mientras una heurística constructiva con redondeo alcanza $78.3492$ ($1.42~\%$ de brecha). El análisis de cuatro escenarios confirma la resiliencia de la red ante choques externos de remesas y cuantifica el costo marginal de endurecer la cobertura espacial.
+
+\medskip
+\noindent\textbf{Palabras clave:} optimización determinista, programación entera mixta, localización en redes, remesas, inclusión financiera, Ciudad de México.
+\end{abstract}
+
+\section{Introducción}
+
+La canalización de remesas familiares hacia actividades productivas y servicios financieros formales constituye una palanca relevante de desarrollo económico local \cite{adams_2003}. En la Ciudad de México, los registros trimestrales del Banco de México publicados mediante la plataforma abierta Data México \cite{banxico_remesas_2026,datamexico_2026} muestran una paradoja territorial persistente: el volumen de cobro se concentra en alcaldías centrales como Cuauhtémoc, Benito Juárez y Miguel Hidalgo debido a su densidad de sucursales bancarias y población flotante, mientras las demarcaciones periféricas del sur y oriente exhiben los mayores índices de rezago en inclusión financiera.
+
+Esta asimetría plantea un problema concreto de política pública para la Secretaría de Desarrollo Económico de la Ciudad de México: ¿cómo distribuir un presupuesto público limitado de coinversión productiva —combinando microcréditos, capacitación técnica y digitalización— y dónde abrir centros territoriales de inclusión financiera para maximizar el impacto social ponderado sin desatender ninguna alcaldía ni exceder la capacidad real de absorción?
+
+La contribución de este trabajo es triple: (1) construir una tubería de datos completamente reproducible directamente desde la interfaz programática de Data México con instantáneas fechadas portables; (2) desarrollar y verificar de forma cruzada entre tres solucionadores abiertos (\texttt{SciPy}, \texttt{Pyomo} y \texttt{Google OR-Tools}) tanto un modelo lineal base con análisis dual de precios sombra como una extensión entera mixta en red (\texttt{NetworkX}); y (3) comparar el óptimo exacto frente a una heurística constructiva y cuatro escenarios de política pública.
+
+\section{Revisión de literatura}
+
+La programación lineal y la dualidad ofrecen el fundamento clásico para asignar recursos escasos bajo múltiples restricciones de capacidad y equidad \cite{winston_2003,bertsimas_1997}. En particular, la interpretación económica de los precios sombra y los costos reducidos permite cuantificar cuánto valor marginal aporta relajar una cota presupuestal o cuánto cuesta imponer cuotas mínimas en regiones de menor retorno relativo \cite{bazaraa_2009}.
+
+Cuando las decisiones incluyen costos fijos de apertura de infraestructura, tamaños mínimos de lote y límites geográficos de traslado, los modelos continuos resultan insuficientes y requieren formulación entera mixta \cite{wolsey_1998}. Los modelos capacitados de localización de instalaciones en redes permiten acoplar la apertura binaria de nodos con el flujo continuo de demanda atendida dentro de un radio máximo de servicio \cite{daskin_2013}. En el ámbito computacional abierto, la disponibilidad de solucionadores basados en el método simplex dual revisado paralelo como \texttt{HiGHS} \cite{huangfu_2018}, modeladores algebraicos en Python como \texttt{Pyomo} \cite{bynum_2021}, rutinas matriciales en \texttt{SciPy} \cite{virtanen_2020} y estructuras de grafos en \texttt{NetworkX} \cite{hagberg_2008} habilita reproducibilidad completa sin licencias comerciales.
+
+\section{Datos de Data México y fuentes abiertas}
+
+La fuente empírica central es el cubo \texttt{banxico\_mun\_income\_remittances} consultado vía Data México para la entidad \texttt{09} (Ciudad de México) \cite{datamexico_2026}. La descarga en vivo cubre cincuenta y cuatro trimestres desde \texttt{2013-Q1} hasta \texttt{2026-Q2} con un total de $918$ registros: $864$ corresponden a las dieciséis alcaldías oficiales (claves \texttt{9002} a \texttt{9017}) y $54$ al código \texttt{9999} («No Informado»). En términos monetarios históricos, el código \texttt{9999} representa apenas $0.8013~\%$ del flujo total y se excluye de la asignación territorial de forma explícita y auditada.
+
+Para capturar la coyuntura reciente sin estacionalidad trimestral, se agrega la ventana móvil de los últimos cuatro trimestres (\texttt{2025-Q3} a \texttt{2026-Q2}), que suma $4{,}403.0828$ millones de dólares para las dieciséis alcaldías. Como complemento abierto se incorporan las claves y población del Censo 2020 del Instituto Nacional de Estadística y Geografía \cite{inegi_censo_2020}, coordenadas de referencia de cabeceras territoriales para calcular distancias geodésicas $d_{i,j}$ (fórmula de Haversine) y parámetros operativos calibrados en millones de pesos mexicanos (MDP). La Tabla~\ref{tab:descriptivos} resume los indicadores de las dieciséis demarcaciones y la Figura~\ref{fig:remesas} ilustra el contraste entre remesas cobradas y carácter periférico.
+
+\begin{table}[H]
+\centering
+\caption{Estadística descriptiva reciente de remesas (2025-Q3 a 2026-Q2), rezago de inclusión y capacidad de absorción por alcaldía.}
+\label{tab:descriptivos}
+{\footnotesize
+\input{../tablas/tab1_descriptivos_remesas.tex}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{../figuras/fig1_remesas_alcaldias.pdf}
+\caption{Remesas acumuladas de cuatro trimestres por alcaldía en la Ciudad de México (\texttt{2025-Q3} a \texttt{2026-Q2}). Elaboración propia con datos de Banco de México en Data México.}
+\label{fig:remesas}
+\end{figure}
+
+\section{Formulación matemática}
+
+Siguiendo el contrato de notación del curso, primero se presenta el modelo lineal base de la Fase 2 y posteriormente su extensión entera mixta con red de cobertura de la Fase 3.
+
+\subsection{Modelo lineal base (Fase 2)}
+
+\textbf{Conjuntos e índices:}
+\begin{itemize}
+  \item $\mathcal{I} = \{1,\dots,16\}$: conjunto de alcaldías de la Ciudad de México; $\mathcal{I}_{\text{perif}} \subset \mathcal{I}$: subconjunto de ocho alcaldías periféricas.
+  \item $\mathcal{K} = \{\text{Microcréditos}, \text{Capacitación}, \text{Digitalización}\}$: conjunto de programas de coinversión.
+\end{itemize}
+
+\textbf{Parámetros:} $B = 120.0$ MDP (techo presupuestal global), $U_i^{\text{abs}} = \min\{\max\{0.08 R_i, 10\}, 28\}$ MDP (capacidad de absorción ligada al flujo reciente de remesas $R_i$), $L_i^{\text{dem}}$ MDP (piso mínimo territorial por alcaldía), $\alpha = 0.55$ (fracción mínima para alcaldías periféricas) y $w_{i,k} > 0$ (beneficio marginal ponderado por rezago de inclusión, intensidad de remesas y bono periférico).
+
+\textbf{Variables de decisión:} $x_{i,k} \ge 0$, monto en millones de pesos asignado a la alcaldía $i \in \mathcal{I}$ en el programa $k \in \mathcal{K}$.
+
+\textbf{Función objetivo y restricciones:}
+\begin{align}
+\max_{x \ge 0} \quad Z_{\text{LP}} &= \sum_{i \in \mathcal{I}} \sum_{k \in \mathcal{K}} w_{i,k}\, x_{i,k} \label{eq:lp_obj} \\
+\text{sujeto a:} \quad \sum_{i \in \mathcal{I}} \sum_{k \in \mathcal{K}} x_{i,k} &\le B, \label{eq:lp_budget} \\
+\sum_{k \in \mathcal{K}} x_{i,k} &\le U_i^{\text{abs}}, \qquad \forall i \in \mathcal{I}, \label{eq:lp_abs} \\
+\sum_{k \in \mathcal{K}} x_{i,k} &\ge L_i^{\text{dem}}, \qquad \forall i \in \mathcal{I}, \label{eq:lp_floor} \\
+\sum_{i \in \mathcal{I}_{\text{perif}}} \sum_{k \in \mathcal{K}} x_{i,k} &\ge \alpha \sum_{i \in \mathcal{I}} \sum_{k \in \mathcal{K}} x_{i,k}, \label{eq:lp_perif} \\
+0.20 \sum_{i \in \mathcal{I}} \sum_{m \in \mathcal{K}} x_{i,m} \le \sum_{i \in \mathcal{I}} x_{i,k} &\le 0.50 \sum_{i \in \mathcal{I}} \sum_{m \in \mathcal{K}} x_{i,m}, \qquad \forall k \in \mathcal{K}. \label{eq:lp_prog}
+\end{align}
+
+\subsection{Extensión discreta y en redes (Fase 3)}
+
+Sobre el grafo dirigido $G = (\mathcal{I}, \mathcal{A})$ construido en \texttt{NetworkX}, existe un arco $(i,j) \in \mathcal{A}$ si y solo si la distancia geodésica $d_{i,j} \le D_{\max}$ ($D_{\max} = 10.0$ kilómetros en el escenario base). Se añaden parámetros de costo fijo $F_j$ de apertura de centro, capacidad máxima de centro $C_j$, costo operativo de arco $c_{i,j} = c_j^{\text{op}} + 0.012\, d_{i,j}$, techo de infraestructura $B_{\text{infra}} = 42.0$ MDP y lote mínimo por programa $L_{\min} = 1.5$ MDP.
+
+\textbf{Variables adicionales:} $z_j \in \{0,1\}$ (apertura de centro en $j$), $y_{i,k} \in \{0,1\}$ (activación del programa $k$ en $i$) y $f_{i,j} \ge 0$ (flujo de coinversión de la alcaldía $i$ atendido desde el centro $j$).
+
+\begin{align}
+\max_{x, f, z, y} \quad Z_{\text{MIP}} &= \sum_{i \in \mathcal{I}} \sum_{k \in \mathcal{K}} w_{i,k}\, x_{i,k} - 0.015 \sum_{(i,j) \in \mathcal{A}} d_{i,j}\, f_{i,j} \label{eq:mip_obj} \\
+\text{sujeto a:} \quad \sum_{j \in \mathcal{I}} F_j z_j &\le B_{\text{infra}}, \label{eq:mip_infra} \\
+\sum_{i \in \mathcal{I}} \sum_{k \in \mathcal{K}} x_{i,k} + \sum_{(i,j) \in \mathcal{A}} c_{i,j}\, f_{i,j} &\le B, \label{eq:mip_op} \\
+\sum_{j : (i,j) \in \mathcal{A}} f_{i,j} &= \sum_{k \in \mathcal{K}} x_{i,k}, \qquad \forall i \in \mathcal{I}, \label{eq:mip_flow} \\
+\sum_{i : (i,j) \in \mathcal{A}} f_{i,j} &\le C_j z_j, \qquad \forall j \in \mathcal{I}, \label{eq:mip_cap} \\
+L_{\min} y_{i,k} \le x_{i,k} &\le U_i^{\text{abs}} y_{i,k}, \qquad \forall i \in \mathcal{I},\; k \in \mathcal{K}, \label{eq:mip_lot}
+\end{align}
+junto con las restricciones \eqref{eq:lp_abs}--\eqref{eq:lp_prog}.
+
+\section{Metodología computacional}
+
+La implementación se ejecutó íntegramente en Python mediante código modular con anotaciones de tipos y rutas relativas portables. Para garantizar ausencia de errores de modelación, el modelo lineal base se resolvió de forma independiente en \texttt{SciPy} (\texttt{linprog} con motor \texttt{HiGHS}), \texttt{Pyomo} (\texttt{appsi\_highs}) y \texttt{Google OR-Tools} (\texttt{GLOP}), exigiendo coincidencia numérica menor a $10^{-4}$. De manera análoga, el modelo entero mixto de la Fase 3 se verificó de forma cruzada entre \texttt{Pyomo} (\texttt{HiGHS}) y \texttt{Google OR-Tools} (\texttt{SCIP}).
+
+Adicionalmente, se implementó una \textbf{heurística constructiva voraz con reparación discreta}: primero selecciona centros de manera iterativa maximizando la razón entre nodos aún no cubiertos ponderados y costo fijo $F_j$ dentro de $B_{\text{infra}}$; después resuelve el programa lineal continuo asociado, fija $y_{i,k} = 1$ para asignaciones iguales o superiores a $L_{\min}$ (asegurando al menos un programa activo por alcaldía) y reoptimiza los flujos para obtener una solución entera mixta factible cuyo desempeño se contrasta contra el óptimo exacto.
+
+\section{Resultados y análisis de sensibilidad}
+
+\subsection{Comparación estructural: LP base, MIP exacto y heurística}
+
+Los tres solucionadores lineales convergen exactamente a $Z_{\text{LP}} = 97.4818$ con $120.00$ MDP colocados y $77.58~\%$ dirigido a alcaldías periféricas. Al introducir costos fijos de red, costos operativos de enlace y lotes mínimos discretos, tanto \texttt{Pyomo} (\texttt{HiGHS}) como \texttt{Google OR-Tools} (\texttt{SCIP}) alcanzan el óptimo exacto $Z_{\text{MIP}} = 79.4790$, con $104.66$ MDP de coinversión neta y $41.90$ MDP de infraestructura para abrir seis centros estratégicos: \textbf{Gustavo A. Madero, Iztapalapa, La Magdalena Contreras, Milpa Alta, Álvaro Obregón y Xochimilco}. La Tabla~\ref{tab:modelos} y la Figura~\ref{fig:brecha} muestran una brecha de integralidad de $6.83~\%$ frente a la relajación lineal ($85.3020$), y confirman que la heurística constructiva logra $78.3492$ (a solo $1.42~\%$ del óptimo exacto). La Figura~\ref{fig:red} despliega la geometría resultante de la red de cobertura.
+
+\begin{table}[H]
+\centering
+\caption{Comparación de desempeño entre formulación lineal base, relajación, MIP exacto y heurística. Notas: \textsuperscript{a}Brecha de integralidad respecto a la relajación lineal; \textsuperscript{b}Brecha de suboptimalidad respecto al MIP exacto.}
+\label{tab:modelos}
+\input{../tablas/tab2_comparacion_modelos.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{../figuras/fig2_lp_vs_mip_brecha.pdf}
+\caption{Comparación del valor objetivo entre el modelo lineal base, la relajación lineal, el MIP exacto y la heurística constructiva.}
+\label{fig:brecha}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{../figuras/fig3_red_centros_cdmx.pdf}
+\caption{Red óptima de centros de inclusión financiera y asignación territorial en la Ciudad de México ($D_{\max} = 10.0$ kilómetros).}
+\label{fig:red}
+\end{figure}
+
+\subsection{Precios sombra y lectura económica dual}
+
+La Tabla~\ref{tab:duales} reporta los precios sombra principales extraídos del modelo lineal base. Cada millón de pesos adicional al techo global genera $+0.9202$ unidades de impacto social ponderado, mientras ampliar la capacidad de absorción en Iztapalapa ($+0.0151$) y Tlalpan ($+0.0026$) desbloquea retorno inmediato. En contraste, los pisos mínimos obligatorios en alcaldías centrales como Azcapotzalco ($-0.4748$), Coyoacán ($-0.3372$) y Cuajimalpa de Morelos ($-0.1888$) actúan como restricciones con costo de oportunidad negativo sobre el bienestar agregado.
+
+\begin{table}[H]
+\centering
+\caption{Precios sombra y holguras de las principales restricciones activas del modelo lineal base.}
+\label{tab:duales}
+\input{../tablas/tab3_precios_sombra.tex}
+\end{table}
+
+\subsection{Evaluación de cuatro escenarios de política pública}
+
+La Tabla~\ref{tab:escenarios} y la Figura~\ref{fig:escenarios} comparan el desempeño del modelo entero mixto bajo cuatro regímenes operativos: (1) escenario base; (2) recorte fiscal del $20~\%$ en presupuesto operativo ($B = 96.0$ MDP) y $B_{\text{infra}} = 36.0$ MDP; (3) choque externo con caída de $15~\%$ en la capacidad de absorción ligada a remesas periféricas; y (4) equidad estricta elevando el piso periférico a $65~\%$ y reduciendo el radio máximo a $D_{\max} = 8.5$ kilómetros con $B_{\text{infra}} = 46.0$ MDP.
+
+\begin{table}[H]
+\centering
+\caption{Resultados óptimos en cuatro escenarios de política pública resueltos a optimalidad con \texttt{HiGHS}.}
+\label{tab:escenarios}
+\input{../tablas/tab4_escenarios_politica.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{../figuras/fig4_escenarios_sensibilidad.pdf}
+\caption{Impacto ponderado y participación porcentual periférica en los cuatro escenarios evaluados.}
+\label{fig:escenarios}
+\end{figure}
+
+El resultado más revelador para la Secretaría de Desarrollo Económico es la asimetría entre los escenarios 2 y 3: mientras un recorte presupuestal del $20~\%$ reduce el impacto en $28.0~\%$ ($79.4790 \to 57.2004$) y comprime la participación periférica a $67.25~\%$ porque las cuotas mínimas centrales absorben una fracción mayor del presupuesto reducido, la red mantiene una notable estabilidad ante un choque de $-15~\%$ en remesas periféricas ($Z = 78.9457$, apenas $-0.67~\%$). Asimismo, garantizar mayor proximidad ($8.5$ kilómetros) en el escenario de equidad estricta exige únicamente $0.80$ millones adicionales en infraestructura y sacrifica solo $1.03~\%$ del impacto objetivo.
+
+\section{Implicaciones económicas, limitaciones y conclusiones}
+
+Los hallazgos sugieren tres recomendaciones accionables para la Secretaría de Desarrollo Económico de la Ciudad de México: (1) orientar la apertura de centros presenciales de inclusión financiera hacia el arco periférico norte-oriente-sur (Gustavo A. Madero, Iztapalapa, Xochimilco, Milpa Alta, La Magdalena Contreras y Álvaro Obregón) en lugar de replicar cobertura en alcaldías centrales ya saturadas bancariamente; (2) flexibilizar las cuotas mínimas en demarcaciones centrales si sobreviene una contracción presupuestal, dado su alto costo de oportunidad dual; y (3) utilizar soluciones exactas en lugar de heurísticas voraces cuando existan costos fijos altos, ya que incluso una buena heurística cede $1.42~\%$ de impacto.
+
+Entre las limitaciones del estudio destacan la naturaleza estática determinista de los flujos de remesas y el hecho de que Banco de México registra el punto de cobro de la remesa y no necesariamente la alcaldía de residencia del hogar receptor. Como trabajo futuro resulta natural incorporar programación estocástica de dos etapas frente a la volatilidad trimestral del tipo de cambio y de las remesas.
+
+\section{Declaración de roles de autoría y transparencia sobre inteligencia artificial generativa}
+
+\begin{itemize}
+  \item \textbf{Roles de autoría:} Responsable de Datos y Reproducibilidad (extracción en vivo desde Data México, instantáneas fechadas por ruta relativa portable y auditoría del código \texttt{9999}); Responsable de Formulación y Optimización (ecuaciones multi-índice, verificación cruzada en \texttt{SciPy}, \texttt{Pyomo} y \texttt{Google OR-Tools}, análisis dual y heurística); Responsable de Evidencia y Editorial (revisión bibliográfica en BibTeX, automatización de figuras y tablas y redacción del manuscrito); Facilitador de Flujo (gestión del tablero Kanban y métricas de verificación).
+  \item \textbf{Transparencia sobre inteligencia artificial generativa:} se emplearon asistentes de inteligencia artificial generativa únicamente para acelerar la escritura de código auxiliar en Python y la maquetación tipográfica en LaTeX. Toda formulación matemática, selección de restricciones, interpretación económica de precios sombra y verificación numérica cruzada entre solucionadores fue validada directamente por el equipo mediante pruebas automáticas (\texttt{assert}) y revisión humana.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

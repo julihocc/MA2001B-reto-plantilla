@@ -1,0 +1,9 @@
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+pyomo==6.11.0
+highspy==1.16.1
+ortools==9.15.6755
+networkx==3.7
+matplotlib==3.11.2
+requests==2.34.2
