@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata as importlib_metadata
 import json
+from mxopt.datamexico import sync_dataset_manifest
 from mxopt.network import haversine_km as distancia_haversine_km
 from mxopt.reporting import apply_publication_style, export_booktabs_table
 from mxopt.solvers import verify_solver_agreement
@@ -39,6 +40,9 @@ def obtener_rutas() -> dict[str, Path]:
 
 def preparar_datos(rutas: dict[str, Path]) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """Carga instantáneas portables, calcula estadísticas de remesas y matriz de distancias."""
+    manifiesto = rutas["datos"] / "datasets.json"
+    if manifiesto.exists():
+        sync_dataset_manifest(manifiesto, target_dir=rutas["datos"])
     rem_raw = pd.read_csv(rutas["datos"] / "remesas_cdmx_2026-12.csv", encoding="utf-8")
     par = pd.read_csv(rutas["datos"] / "parametros_alcaldias_cdmx.csv", encoding="utf-8")
 

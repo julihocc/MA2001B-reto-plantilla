@@ -9,7 +9,7 @@ authors = [
     { name = "Juliho David Castillo Colmenares", email = "julihocc@tec.mx" },
 ]
 dependencies = [
-    "mxopt @ git+https://github.com/julihocc/mxopt.git@v0.1.0",
+    "mxopt[hub] @ git+https://github.com/julihocc/mxopt.git@v0.2.0",
 ]
 
 [tool.uv]

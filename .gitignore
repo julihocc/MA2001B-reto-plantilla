@@ -10,3 +10,6 @@ __pycache__/
 *.synctex.gz
 .DS_Store
 Thumbs.db
+caso-maestro/datos/*.csv
+caso-maestro/datos/*.json
+!caso-maestro/datos/datasets.json

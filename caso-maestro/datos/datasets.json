@@ -1,0 +1,31 @@
+{
+  "dataset_id": "julihocc/ma2001b-datamexico-datasets",
+  "version": "2711.0.2",
+  "remote": {
+    "provider": "huggingface_datasets",
+    "repo_id": "julihocc/ma2001b-datamexico-datasets",
+    "private": false
+  },
+  "files": [
+    {
+      "path": "auditoria_extraccion.json",
+      "bytes": 391,
+      "sha256": "ce76e05b6986008f0f359bf8c4f432f843c51e616e55bf97ebb8460f04cce055"
+    },
+    {
+      "path": "parametros_alcaldias_cdmx.csv",
+      "bytes": 1453,
+      "sha256": "221abc0b4bd1e115e74600e0e303f305467b840868bfc59ced115812ae70ff2d"
+    },
+    {
+      "path": "remesas_cdmx_2026-12.csv",
+      "bytes": 50080,
+      "sha256": "90ac3b9ade4466ff990eafe2e0ca32a47f1d29b70063cd65a6947ad544fc3b84"
+    },
+    {
+      "path": "resultados_resumen.json",
+      "bytes": 3106,
+      "sha256": "c20449374458f5dab9c448e752540727ad6524de3b215a9aefc13bac74d84563"
+    }
+  ]
+}

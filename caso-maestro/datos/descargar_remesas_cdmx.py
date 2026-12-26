@@ -38,6 +38,7 @@ def cargar_o_descargar(preferir_en_vivo: bool = True) -> tuple[pd.DataFrame, str
         cuts={"State": DEFAULT_PARAMS["State"]},
         locale=DEFAULT_PARAMS["locale"],
         prefer_live=preferir_en_vivo,
+        hf_repo_id="julihocc/ma2001b-datamexico-datasets",
     )
     if "Municipality ID" in tabla.columns:
         tabla = tabla.rename(

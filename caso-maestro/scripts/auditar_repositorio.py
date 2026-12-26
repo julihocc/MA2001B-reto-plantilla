@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from mxopt.audit import audit_repository
+from mxopt.datamexico import sync_dataset_manifest
 
 ARCHIVOS_ESPERADOS: tuple[str, ...] = (
     "README.md",
@@ -38,6 +39,9 @@ ARCHIVOS_ESPERADOS: tuple[str, ...] = (
 def main() -> int:
     """Ejecuta la lista de verificación completa vía mxopt.audit y devuelve 0 si todo aprueba."""
     raiz = Path(__file__).resolve().parent.parent
+    manifiesto = raiz / "datos" / "datasets.json"
+    if manifiesto.exists():
+        sync_dataset_manifest(manifiesto, target_dir=raiz / "datos")
     errores = audit_repository(
         raiz,
         expected_files=ARCHIVOS_ESPERADOS,
